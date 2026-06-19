@@ -24,10 +24,10 @@ def generate_seo(state: AgentState) -> AgentState:
     Returns:
         Updated agent state with "seo" populated (title, description, hashtags, keywords, hook_line, cta_line, seo_score, optimization_notes).
     """
-    opening: str = state["selected_idea"]["opening"]
-    development: str = state["selected_idea"]["development"]
-    closing: str = state["selected_idea"]["closing"]
-    valid_output: str = """
+    opening = state["selected_idea"]["opening"]
+    development = state["selected_idea"]["development"]
+    closing = state["selected_idea"]["closing"]
+    valid_output = """
     {
         "title": "This Job Could Disappear in 2 Years",
         "description": "This job might not exist much longer.\nAI is already replacing tasks in design, customer support, and even coding faster than most people expect.\nFollow for more tech insights.",
@@ -59,7 +59,7 @@ def generate_seo(state: AgentState) -> AgentState:
         }
     }
     """
-    prompt: str = SEO_STRATEGIST_PROMPT.format(
+    prompt = SEO_STRATEGIST_PROMPT.format(
         topic=state["topic"],
         selected_idea=state["selected_idea"],
         language="english",
@@ -70,7 +70,7 @@ def generate_seo(state: AgentState) -> AgentState:
         valid_output=valid_output,
     )
 
-    seo_result: SEOResult = seo_strategist_llm.invoke(prompt)
+    seo_result = seo_strategist_llm.invoke(prompt)
 
     state["seo"] = {
         "title": seo_result.title,

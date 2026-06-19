@@ -24,7 +24,7 @@ def write_script(state: AgentState) -> AgentState:
     Returns:
         Updated agent state with "selected_idea" populated (title, opening, development, closing).
     """
-    valid_output_format: str = """
+    valid_output_format = """
     {
       "title": "idea_title",
       "opening": "idea_opening",
@@ -34,11 +34,9 @@ def write_script(state: AgentState) -> AgentState:
     """
     ideas: list = state["ideas"]
 
-    prompt: str = SCRIPT_WRITING_PROMPT.format(
-        ideas=ideas, valid_output=valid_output_format
-    )
+    prompt = SCRIPT_WRITING_PROMPT.format(ideas=ideas, valid_output=valid_output_format)
 
-    selected_result: SelectedIdea = writer_llm.invoke(prompt)
+    selected_result = writer_llm.invoke(prompt)
 
     state["selected_idea"] = {
         "title": selected_result.title,

@@ -19,7 +19,8 @@ dependencies = [
     "imageio-ffmpeg (>=0.6.0,<0.7.0)",
     "imageio (>=2.37.2,<3.0.0)",
     "loguru (>=0.7.0,<1.0.0)",
-    "openai-whisper (>=20231117)"
+    "openai-whisper (>=20231117)",
+    "pyyaml (>=6.0,<7.0)"
 ]
 
 

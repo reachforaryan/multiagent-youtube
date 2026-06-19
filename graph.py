@@ -20,7 +20,7 @@ def create_graph() -> CompiledStateGraph[AgentState]:
     Returns:
         CompiledStateGraph: The compiled graph ready for invocation.
     """
-    graph: StateGraph[AgentState] = StateGraph(AgentState)
+    graph = StateGraph(AgentState)
 
     graph.add_node("generate_idea", generate_idea)
     graph.add_node("write_script", write_script)
@@ -59,6 +59,6 @@ def create_graph() -> CompiledStateGraph[AgentState]:
         },
     )
 
-    app: CompiledStateGraph[AgentState] = graph.compile()
+    app = graph.compile()
 
     return app

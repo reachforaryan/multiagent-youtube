@@ -9,6 +9,7 @@ A **multi-agent pipeline** that automates the creation of **YouTube Shorts** fro
 - [Requirements](#requirements)
 - [Quick Start](#quick-start)
 - [Configuration (APIs & Environment)](#configuration-apis--environment)
+- [Configuration file (config.yaml)](#configuration-file-configyaml)
 - [Running the Pipeline](#running-the-pipeline)
 - [Project Overview](#project-overview)
 - [Repository Structure](#repository-structure)
@@ -120,10 +121,27 @@ ELEVENLABS_API_KEY="..."
 
 **Important:** The code expects `ELEVENLABS_API_KEY` (not `ELEVEN_API_KEY`). Use the same name in `.env`.
 
+### Configuration file (config.yaml)
+
+Model and voice options are read from **`config.yaml`** at the project root. API keys stay in `.env` only; do not put secrets in the YAML file.
+
+Edit `config.yaml` to set:
+
+| Option | Section | Description |
+|--------|---------|-------------|
+| **Voice (locutor)** | `voice.voice_id` | ElevenLabs voice ID for the narrator. Find IDs in the [ElevenLabs Voice Library](https://elevenlabs.io/voice-library). |
+| **TTS model** | `voice.model_id` | ElevenLabs TTS model (e.g. `eleven_multilingual_v2`). |
+| **OpenAI text model** | `openai.text_model` | Model used for all LLM steps (ideas, script, validation, thumbnail prompt, scenes, SEO). Overrides `OPENAI_MODEL` from `.env` when set. |
+| **OpenAI image model** | `openai.image_model` | Model used for thumbnail and scene image generation (e.g. `gpt-image-1-mini`). |
+| **Image size** | `openai.image_size` | Image dimensions (default `1024x1536` for vertical Shorts). |
+| **Image quality** | `openai.image_quality` | e.g. `medium` or `high`. |
+
+If `config.yaml` is missing or a key is omitted, the app uses the same defaults as in the bundled `config.yaml`. For the text model, `OPENAI_MODEL` in `.env` is used as a fallback when `openai.text_model` is not set.
+
 ### Optional / behavior
 
-- **Image model:** Thumbnail and scene images use OpenAI’s image API with model `gpt-image-1-mini` (see `tools/image.py`). No extra env var; it uses `OPENAI_API_KEY`.
-- **Voice:** The default voice ID is hardcoded in `agents/voice.py` (`hpp4J3VqNfWAUOO0d1Us`). You can change it there to another ElevenLabs voice.
+- **Image model, size, quality:** Configured in `config.yaml` under `openai` (see above). Uses `OPENAI_API_KEY` from `.env`.
+- **Voice:** Configured in `config.yaml` under `voice.voice_id` and `voice.model_id`.
 - **Whisper:** Subtitles use OpenAI Whisper (`openai-whisper`), run locally with the `base` model; no API key needed for Whisper itself.
 - **Search:** Script validation can use DuckDuckGo search (no API key) via `tools/search.py`.
 
@@ -167,7 +185,8 @@ multiagent-youtube/
 ├── main.py              # Entry point: loads env, builds initial state, runs the graph
 ├── graph.py             # LangGraph definition: nodes and edges (idea → script → validation → voice → thumbnail → images → video → SEO)
 ├── state.py             # TypedDict definitions for AgentState and nested types (Idea, SelectedIdea, ValidationResult, VideoScenes, SEOMetadata)
-├── settings.py          # Reads OPENAI_API_KEY, OPENAI_MODEL, ELEVENLABS_API_KEY from env (via dotenv)
+├── settings.py          # Loads .env (API keys) and config.yaml (models, voice); exposes settings
+├── config.yaml          # Voice ID, OpenAI text/image model, image size/quality (no secrets)
 ├── logger.py            # Loguru setup: file logs in logs/, colored console
 ├── .env.example         # Template for .env (copy to .env and fill API keys)
 ├── pyproject.toml       # Project metadata and dependencies (Poetry)
@@ -262,9 +281,9 @@ START
 
 ### To customize behavior
 
-- **OpenAI model:** Change `OPENAI_MODEL` in `.env` (e.g. `gpt-4o` for better quality, higher cost).
-- **Image model/size:** In `tools/image.py`, the call uses `model="gpt-image-1-mini"`, `size="1024x1536"`. Adjust if your account supports other models/sizes.
-- **Voice:** In `agents/voice.py`, replace `voice_id="hpp4J3VqNfWAUOO0d1Us"` with another ElevenLabs voice ID, or make it configurable via env.
+- **OpenAI model:** Set `openai.text_model` in `config.yaml` (e.g. `gpt-4o` for better quality, higher cost), or use `OPENAI_MODEL` in `.env` as fallback.
+- **Image model/size/quality:** Set `openai.image_model`, `openai.image_size`, and `openai.image_quality` in `config.yaml`.
+- **Voice:** In `config.yaml`, set `voice.voice_id` and optionally `voice.model_id` to your preferred ElevenLabs voice.
 - **Prompts:** Edit files in `prompts/` to change tone, length, or structure of ideas, script, validation, thumbnail, scenes, or SEO.
 - **Output directory:** `utils/path_utils.py` uses `scripts/<slug>`. Change `get_project_dir` if you want another base path.
 
@@ -287,7 +306,7 @@ After a successful run you get:
 
 - **Missing API key errors:** Ensure `.env` exists, has `OPENAI_API_KEY` and `ELEVENLABS_API_KEY` (and `ELEVENLABS_API_KEY` spelling), and that you run the app from the project root so `load_dotenv()` finds `.env`.
 - **Poetry not found:** Install Poetry and add it to `PATH`, or use `pip install -e .` and install dependencies manually (see `pyproject.toml`).
-- **FFmpeg / video errors:** Install FFmpeg and ensure it’s on `PATH`; MoviePy/imageio-ffmpeg depend on it for encoding.
+- **FFmpeg / video errors:** Install FFmpeg and ensure it's on `PATH`; MoviePy/imageio-ffmpeg depend on it for encoding.
 - **Whisper:** First run may download the `base` model; ensure you have disk space and network access.
 - **Logs:** Check `logs/multiagent-youtube_YYYY-MM-DD.log` and the console for errors and which step failed.
 

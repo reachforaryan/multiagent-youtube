@@ -24,8 +24,8 @@ def generate_idea(state: AgentState) -> AgentState:
     Returns:
         Updated agent state with the "ideas" field populated.
     """
-    topic: str = state["topic"]
-    valid_output: str = f"""
+    topic = state["topic"]
+    valid_output = f"""
     {{
       "ideas": [
         {{
@@ -44,7 +44,7 @@ def generate_idea(state: AgentState) -> AgentState:
     }}
     """
 
-    prompt: str = IDEA_GENERATOR_PROMPT.format(topic=topic, valid_output=valid_output)
+    prompt = IDEA_GENERATOR_PROMPT.format(topic=topic, valid_output=valid_output)
 
     state["ideas"] = creative_llm.invoke(prompt).ideas
     logger.info("Generated {} ideas for topic.", len(state["ideas"]))

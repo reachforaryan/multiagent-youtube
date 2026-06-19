@@ -9,9 +9,11 @@ def slug_from_title(title: str) -> str:
     """
     if not title or not isinstance(title, str):
         return ""
+
     slug = title.lower().strip()
     slug = re.sub(r"[^a-z0-9]+", "_", slug)
     slug = re.sub(r"_+", "_", slug).strip("_")
+
     return slug
 
 
@@ -21,6 +23,8 @@ def get_project_dir(title: str) -> str:
     Does not create directories; callers should create them as needed.
     """
     slug = slug_from_title(title)
+
     if not slug:
         return os.path.join("scripts", "untitled")
+
     return os.path.join("scripts", slug)

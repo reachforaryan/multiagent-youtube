@@ -26,14 +26,14 @@ def generate_image(
         Base64-encoded PNG image string.
     """
     result = image_generator.images.generate(
-        model="gpt-image-1-mini",
-        quality="medium",
+        model=settings.OPENAI_IMAGE_MODEL,
+        quality=settings.OPENAI_IMAGE_QUALITY,
         prompt=prompt,
-        size="1024x1536",  # vertical (Shorts)
+        size=settings.OPENAI_IMAGE_SIZE,
         n=1,
     )
 
-    image_base64: str = result.data[0].b64_json
+    image_base64 = result.data[0].b64_json
     logger.debug("Image generated (base64 length: {}).", len(image_base64))
     return image_base64
 
@@ -52,10 +52,10 @@ def save_scene_images(
         List of saved image file paths.
     """
     Path(folder).mkdir(exist_ok=True)
-    paths: list[str] = []
+    paths = []
 
     for i, scene in enumerate(scenes):
-        path: str = os.path.join(folder, f"scene_{i}.png")
+        path = os.path.join(folder, f"scene_{i}.png")
 
         with open(path, "wb") as f:
             f.write(base64.b64decode(scene["image_base64"]))

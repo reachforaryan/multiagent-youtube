@@ -27,11 +27,11 @@ def validate_script(state: AgentState) -> AgentState:
     Returns:
         Updated agent state with "validation" (grade, issues, summary).
     """
-    title: str = state["selected_idea"]["title"]
-    opening: str = state["selected_idea"]["opening"]
-    development: str = state["selected_idea"]["development"]
-    closing: str = state["selected_idea"]["closing"]
-    valid_output: str = """
+    title = state["selected_idea"]["title"]
+    opening = state["selected_idea"]["opening"]
+    development = state["selected_idea"]["development"]
+    closing = state["selected_idea"]["closing"]
+    valid_output = """
     {
       "score": number between 0 and 1,
       "issues": [
@@ -45,7 +45,7 @@ def validate_script(state: AgentState) -> AgentState:
     }
     """
 
-    prompt: str = SCRIPT_VALIDATION_PROMPT.format(
+    prompt = SCRIPT_VALIDATION_PROMPT.format(
         selected_topic=title,
         opening=opening,
         development=development,
@@ -53,7 +53,7 @@ def validate_script(state: AgentState) -> AgentState:
         valid_output=valid_output,
     )
 
-    quality_check: QualityCheck = validator_llm.invoke(prompt)
+    quality_check = validator_llm.invoke(prompt)
 
     state["validation"] = {
         "validation_grade": quality_check.score,
@@ -81,4 +81,5 @@ def should_rewrite_script(state: AgentState) -> str:
     if state["validation"]["validation_grade"] < 0.8:
         logger.warning("Script below threshold; triggering rewrite")
         return "rewrite"
+
     return "exit"

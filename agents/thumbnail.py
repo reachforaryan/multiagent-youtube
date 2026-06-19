@@ -32,19 +32,19 @@ def generate_thumbnail(state: AgentState) -> AgentState:
     Returns:
         Updated agent state with "thumbnail_prompt" set.
     """
-    topic: str = state["topic"]
-    title: str = state["selected_idea"]["title"]
-    opening: str = state["selected_idea"]["opening"]
-    development: str = state["selected_idea"]["development"]
-    closing: str = state["selected_idea"]["closing"]
-    full_script: str = opening + development + closing
-    valid_output: str = """
+    topic = state["topic"]
+    title = state["selected_idea"]["title"]
+    opening = state["selected_idea"]["opening"]
+    development = state["selected_idea"]["development"]
+    closing = state["selected_idea"]["closing"]
+    full_script = opening + development + closing
+    valid_output = """
     {
       "prompt": the prompt that will be used to generate the thumbnail for the video,
     }
     """
 
-    prompt: str = THUMBAIL_PROMPT_GENERATOR.format(
+    prompt = THUMBAIL_PROMPT_GENERATOR.format(
         video_topic=topic,
         video_title=title,
         script=full_script,
@@ -62,18 +62,21 @@ def image_generation_node(state: AgentState) -> AgentState:
 
     Saves the image to project_dir/images/thumbnail.png if project_dir is set.
     """
-    image_base64: str = generate_image.run(state["thumbnail_prompt"])
+    image_base64 = generate_image.run(state["thumbnail_prompt"])
     state["thumbnail_image_base64"] = image_base64
     logger.info("Thumbnail image generated successfully.")
 
-    project_dir: str = state.get("project_dir") or get_project_dir(
+    project_dir = state.get("project_dir") or get_project_dir(
         state["selected_idea"]["title"]
     )
+
     if project_dir:
-        thumbnail_path: str = os.path.join(project_dir, "images", "thumbnail.png")
+        thumbnail_path = os.path.join(project_dir, "images", "thumbnail.png")
         Path(project_dir, "images").mkdir(parents=True, exist_ok=True)
+
         with open(thumbnail_path, "wb") as f:
             f.write(base64.b64decode(image_base64))
+
         logger.info("Thumbnail saved to {}", thumbnail_path)
 
     return state

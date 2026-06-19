@@ -1,0 +1,11 @@
+# Voice (ElevenLabs) – narrator / locutor
+voice:
+  voice_id: "hpp4J3VqNfWAUOO0d1Us"   # ElevenLabs voice ID
+  model_id: "eleven_multilingual_v2" # TTS model
+
+# OpenAI – text (LLM) and image generation
+openai:
+  text_model: "gpt-4o-mini"          # used for ideas, script, validation, thumbnail prompt, scenes, SEO
+  image_model: "gpt-image-1-mini"   # used for thumbnail and scene images
+  image_size: "1024x1536"            # vertical (Shorts)
+  image_quality: "medium"

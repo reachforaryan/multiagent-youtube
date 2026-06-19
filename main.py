@@ -19,7 +19,7 @@ if __name__ == "__main__":
         "configured" if os.environ.get("ELEVENLABS_API_KEY") else "not set",
     )
 
-    state: AgentState = AgentState(
+    state = AgentState(
         topic="The importance of verifying facts before sharing them on social media",
         ideas=[],
         selected_idea=None,
@@ -29,7 +29,7 @@ if __name__ == "__main__":
 
     app = create_graph()
 
-    result: AgentState = app.invoke(state)
+    result = app.invoke(state)
 
     logger.info(
         "Pipeline finished. {} scenes.",

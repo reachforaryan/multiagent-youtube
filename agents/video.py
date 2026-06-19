@@ -1,4 +1,4 @@
-from math import log
+import whisper
 import os
 import re
 
@@ -38,11 +38,11 @@ def scene_breakdown_agent(state: AgentState) -> AgentState:
     Returns:
         Updated agent state with "video_scenes" populated (scene_id, description, scene_image_prompt, image_base64).
     """
-    opening: str = state["selected_idea"]["opening"]
-    development: str = state["selected_idea"]["development"]
-    closing: str = state["selected_idea"]["closing"]
-    full_script: str = opening + development + closing
-    valid_output: str = """
+    opening = state["selected_idea"]["opening"]
+    development = state["selected_idea"]["development"]
+    closing = state["selected_idea"]["closing"]
+    full_script = opening + development + closing
+    valid_output = """
     {
       "scene_id": 0,
       "description": scene description,
@@ -57,12 +57,12 @@ def scene_breakdown_agent(state: AgentState) -> AgentState:
     }
     """
 
-    scenes_prompt: str = SCENE_BREAKDOWN_PROMPT.format(
+    scenes_prompt = SCENE_BREAKDOWN_PROMPT.format(
         script=full_script,
         valid_output=valid_output,
     )
 
-    scenes: Video = scene_llm.invoke(scenes_prompt)
+    scenes = scene_llm.invoke(scenes_prompt)
 
     state["video_scenes"] = [
         {
@@ -73,6 +73,7 @@ def scene_breakdown_agent(state: AgentState) -> AgentState:
         }
         for scene in scenes.scenes
     ]
+
     logger.info("Found {} scenes.", len(state["video_scenes"]))
 
     return state
@@ -88,7 +89,7 @@ def scene_image_generation_node(state: AgentState) -> AgentState:
         Updated agent state with each scene's "image_base64" set.
     """
     for i, scene in enumerate(state.get("video_scenes", [])):
-        image_base64: str = generate_image.run(
+        image_base64 = generate_image.run(
             SCENE_IMAGE_PROMPT.format(scene_description=scene["scene_image_prompt"])
         )
         scene["image_base64"] = image_base64
@@ -112,13 +113,12 @@ def whisper_to_subtitle_segments(
         List of ((t_start, t_end), text) for SubtitlesClip, or empty list on error.
     """
     audio_path = os.path.abspath(audio_path)
+
     if not os.path.isfile(audio_path):
         logger.warning("Whisper: audio file not found {}", audio_path)
         return []
 
     try:
-        import whisper
-
         model = whisper.load_model("base")
         result = model.transcribe(audio_path, task="translate")
     except Exception as e:
@@ -127,13 +127,17 @@ def whisper_to_subtitle_segments(
 
     segments = getattr(result, "segments", result.get("segments", []))
     out = []
+
     for seg in segments:
         text = (seg.get("text") or getattr(seg, "text", "") or "").strip()
+
         if not text:
             continue
+
         start = float(seg.get("start", getattr(seg, "start", 0)))
         end = float(seg.get("end", getattr(seg, "end", 0)))
         out.append(((start, end), text))
+
     return out
 
 
@@ -151,14 +155,17 @@ def script_to_subtitle_segments(
         List of ((t_start, t_end), text) for SubtitlesClip.
     """
     script = (script or "").strip()
+
     if not script:
         return []
 
     segments = [s.strip() for s in re.split(r"[.!?]+\s+", script) if s.strip()]
+
     if not segments:
         return [((0.0, total_duration), script)]
 
     segment_duration = total_duration / len(segments)
+
     return [
         (
             (i * segment_duration, (i + 1) * segment_duration),
@@ -186,6 +193,7 @@ def add_subtitles(
     """
     if not segments and script_fallback:
         segments = script_to_subtitle_segments(script_fallback, video_clip.duration)
+
     if not segments:
         return video_clip, None
 
@@ -193,17 +201,19 @@ def add_subtitles(
 
     def make_textclip(txt: str):
         font_path = "Arial"
+
         if os.name == "nt":
             potential_path = os.path.join(
                 os.environ.get("WINDIR", "C:\\Windows"), "Fonts", "arial.ttf"
             )
+
             if os.path.exists(potential_path):
                 font_path = potential_path
 
         return TextClip(
             text=txt,
             font=font_path,
-            font_size=56,
+            font_size=62,
             color="white",
             stroke_color="black",
             stroke_width=3,
@@ -219,6 +229,7 @@ def add_subtitles(
         .with_duration(video_clip.duration)
         .with_audio(video_clip.audio)
     )
+
     return composite, subtitles_clip
 
 
@@ -227,18 +238,16 @@ def video_assembly_agent(state: AgentState) -> AgentState:
 
     Saves scene images to project_dir/images/frames/, writes video to project_dir/<slug>.mp4.
     """
-    project_dir: str = state["project_dir"]
-    title: str = state["selected_idea"]["title"]
-    slug: str = slug_from_title(title)
-    frames_folder: str = os.path.join(project_dir, "images", "frames")
+    project_dir = state["project_dir"]
+    title = state["selected_idea"]["title"]
+    slug = slug_from_title(title)
+    frames_folder = os.path.join(project_dir, "images", "frames")
 
-    image_paths: list[str] = save_scene_images(
-        state["video_scenes"], folder=frames_folder
-    )
+    image_paths = save_scene_images(state["video_scenes"], folder=frames_folder)
     logger.info("Saved {} scene images to disk.", len(image_paths))
 
     audio = AudioFileClip(state["audio_filename"])
-    duration_per_scene: float = audio.duration / len(image_paths)
+    duration_per_scene = audio.duration / len(image_paths)
 
     clips: list = []
 
@@ -247,15 +256,16 @@ def video_assembly_agent(state: AgentState) -> AgentState:
         clips.append(clip)
 
     logger.info(f"Concatenating {len(clips)} clips.")
+
     video = concatenate_videoclips(clips, method="compose")
     final = video.with_audio(audio)
 
-    full_script: str = (
+    full_script = (
         state["selected_idea"]["opening"]
         + state["selected_idea"]["development"]
         + state["selected_idea"]["closing"]
     )
-    audio_path: str = os.path.abspath(state["audio_filename"])
+    audio_path = os.path.abspath(state["audio_filename"])
     segments = whisper_to_subtitle_segments(audio_path)
     logger.info(f"Subtitles generated for {len(segments)} segments.")
 
@@ -265,7 +275,7 @@ def video_assembly_agent(state: AgentState) -> AgentState:
     )
 
     os.makedirs(project_dir, exist_ok=True)
-    out_path: str = os.path.abspath(os.path.join(project_dir, f"{slug}.mp4"))
+    out_path = os.path.abspath(os.path.join(project_dir, f"{slug}.mp4"))
     logger.info(f"Saving the video to {out_path}.")
 
     final.write_videofile(

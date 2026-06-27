@@ -1,17 +1,17 @@
 from state import AgentState
 from langgraph.graph import StateGraph, START, END
 from langgraph.graph.state import CompiledStateGraph
-from agents.idea import generate_idea
-from agents.writer import write_script
-from agents.critic import validate_script, should_rewrite_script
-from agents.voice import generate_voice
-from agents.thumbnail import generate_thumbnail, image_generation_node
-from agents.video import (
+from agents.idea_agent import generate_idea
+from agents.writer_agent import write_script
+from agents.critic_agent import validate_script, should_rewrite_script
+from agents.voice_agent import generate_voice
+from agents.thumbnail_agent import generate_thumbnail, image_generation_node
+from agents.video_agent import (
     scene_breakdown_agent,
     scene_image_generation_node,
     video_assembly_agent,
 )
-from agents.seo import generate_seo, should_rewrite_seo
+from agents.seo_agent import generate_seo, should_rewrite_seo
 
 
 def create_graph() -> CompiledStateGraph[AgentState]:

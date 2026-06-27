@@ -94,9 +94,9 @@ def should_rewrite_seo(state: AgentState) -> str:
         state: Current agent state with "seo" containing seo_score.
 
     Returns:
-        "rewrite" if seo_score < 0.8, otherwise "exit".
+        "rewrite" if seo_score < 0.7, otherwise "exit".
     """
-    if state["seo"]["seo_score"] < 0.8:
+    if state["seo"]["seo_score"] < 0.7:
         logger.warning("SEO below threshold; triggering rewrite")
         return "rewrite"
 

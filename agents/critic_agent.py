@@ -76,9 +76,9 @@ def should_rewrite_script(state: AgentState) -> str:
         state: Current agent state with "validation" containing validation_grade.
 
     Returns:
-        "rewrite" if grade < 0.8, otherwise "exit".
+        "rewrite" if grade < 0.7, otherwise "exit".
     """
-    if state["validation"]["validation_grade"] < 0.8:
+    if state["validation"]["validation_grade"] < 0.7:
         logger.warning("Script below threshold; triggering rewrite")
         return "rewrite"
 

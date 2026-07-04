@@ -13,6 +13,7 @@ _DEFAULT_OPENAI_IMAGE_SIZE = "1024x1536"
 _DEFAULT_OPENAI_IMAGE_QUALITY = "medium"
 _DEFAULT_ELEVENLABS_VOICE_ID = "hpp4J3VqNfWAUOO0d1Us"
 _DEFAULT_ELEVENLABS_MODEL_ID = "eleven_multilingual_v2"
+_DEFAULT_TOPIC = "How to create a YouTube Shorts video"
 
 
 def _load_config() -> dict:
@@ -71,6 +72,11 @@ def _get_voice_model_id() -> str:
     return (_config.get("voice") or {}).get("model_id") or _DEFAULT_ELEVENLABS_MODEL_ID
 
 
+def _get_topic() -> str:
+    """Get the topic from the config.yaml file or the environment variable."""
+    return _config.get("topic") or _DEFAULT_TOPIC
+
+
 class Settings:
     """Settings class for the application."""
 
@@ -82,6 +88,8 @@ class Settings:
     ELEVENLABS_API_KEY: str = os.environ["ELEVENLABS_API_KEY"]
     ELEVENLABS_VOICE_ID: str = _get_voice_id()
     ELEVENLABS_MODEL_ID: str = _get_voice_model_id()
+
+    TOPIC: str = _get_topic()
 
 
 settings = Settings()

@@ -1,3 +1,6 @@
+topic: "How to learn programming"
+# topic: "The importance of verifying facts before sharing them on social media"
+
 # Voice (ElevenLabs) – narrator / locutor
 voice:
   voice_id: "hpp4J3VqNfWAUOO0d1Us"   # ElevenLabs voice ID

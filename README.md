@@ -1,6 +1,6 @@
-# multiagent-youtube
+# Multiagent YouTube
 
-A **multi-agent pipeline** that automates the creation of **YouTube Shorts** from a single topic: it generates video ideas, writes and validates scripts, produces voiceover with ElevenLabs, creates thumbnails and scene images with OpenAI, assembles the video with MoviePy, and generates SEO metadata. The workflow is orchestrated with **LangGraph** and uses **OpenAI** (GPT + image model), **ElevenLabs** (text-to-speech), and **Whisper** (speech-to-text).
+A **multi-agent pipeline** that automates the creation of **YouTube Shorts** from a single topic: it generates video ideas, writes and validates scripts, produces voiceover with ElevenLabs, creates thumbnails and scene images with OpenAI, assembles the video with MoviePy, and generates SEO metadata. The workflow is orchestrated with **LangGraph** and uses **OpenAI** (GPT + image model), **ElevenLabs** (text-to-speech), **Whisper** (speech-to-text), and MoviePy (video edition).
 
 ---
 
@@ -16,6 +16,7 @@ A **multi-agent pipeline** that automates the creation of **YouTube Shorts** fro
 - [Pipeline Flow](#pipeline-flow)
 - [What You Need to Change](#what-you-need-to-change)
 - [Output](#output)
+- [Roadmap](#roadmap)
 - [Troubleshooting](#troubleshooting)
 
 ---
@@ -76,26 +77,17 @@ cp .env.example .env
 Edit `.env` and set:
 
 - `OPENAI_API_KEY` – your OpenAI API key
-- `OPENAI_MODEL` – e.g. `gpt-4o-mini` (or `gpt-4o` for higher quality)
 - `ELEVENLABS_API_KEY` – your ElevenLabs API key
 
 See [Configuration](#configuration-apis--environment) for details.
 
 ### 5. Run the pipeline
 
-Activate the Poetry shell and run the main script:
-
 ```bash
 poetry run python main.py
 ```
 
-Or, without activating the shell:
-
-```bash
-poetry run python main.py
-```
-
-The pipeline will use the **topic** and options defined in `main.py` (see [What You Need to Change](#what-you-need-to-change)).
+The pipeline will use the **topic** and options defined in `config.yaml` (see [What You Need to Change](#what-you-need-to-change)).
 
 ---
 
@@ -108,14 +100,12 @@ All sensitive and environment-specific settings are read from the environment. T
 | Variable | Description | Where to get it |
 |----------|-------------|------------------|
 | `OPENAI_API_KEY` | OpenAI API key for GPT and image generation | [OpenAI API keys](https://platform.openai.com/api-keys) |
-| `OPENAI_MODEL` | Model name for all LLM steps (ideas, script, validation, thumbnail, scenes, SEO) | e.g. `gpt-4o-mini`, `gpt-4o` |
 | `ELEVENLABS_API_KEY` | ElevenLabs API key for text-to-speech | [ElevenLabs](https://elevenlabs.io/) → Profile → API Key |
 
 ### Example `.env`
 
 ```env
 OPENAI_API_KEY="sk-..."
-OPENAI_MODEL="gpt-4o-mini"
 ELEVENLABS_API_KEY="..."
 ```
 
@@ -129,7 +119,8 @@ Edit `config.yaml` to set:
 
 | Option | Section | Description |
 |--------|---------|-------------|
-| **Voice (locutor)** | `voice.voice_id` | ElevenLabs voice ID for the narrator. Find IDs in the [ElevenLabs Voice Library](https://elevenlabs.io/voice-library). |
+| **Topic** | `topic` | The core topic of the video. |
+| **Voice (speaker)** | `voice.voice_id` | ElevenLabs voice ID for the narrator. Find IDs in the [ElevenLabs Voice Library](https://elevenlabs.io/voice-library). |
 | **TTS model** | `voice.model_id` | ElevenLabs TTS model (e.g. `eleven_multilingual_v2`). |
 | **OpenAI text model** | `openai.text_model` | Model used for all LLM steps (ideas, script, validation, thumbnail prompt, scenes, SEO). Overrides `OPENAI_MODEL` from `.env` when set. |
 | **OpenAI image model** | `openai.image_model` | Model used for thumbnail and scene image generation (e.g. `gpt-image-1-mini`). |
@@ -150,7 +141,7 @@ If `config.yaml` is missing or a key is omitted, the app uses the same defaults 
 ## Running the Pipeline
 
 1. Ensure `.env` is configured (see above).
-2. (Optional) Change the **topic** and initial state in `main.py` (see [What You Need to Change](#what-you-need-to-change)).
+2. (Optional) Change the **topic** in `config.yaml` (see [What You Need to Change](#what-you-need-to-change)).
 3. From the project root:
 
    ```bash
@@ -192,39 +183,39 @@ multiagent-youtube/
 ├── pyproject.toml       # Project metadata and dependencies (Poetry)
 ├── poetry.lock          # Locked dependency versions
 │
-├── agents/              # Pipeline nodes (each updates AgentState)
-│   ├── idea.py          # generate_idea: topic → list of ideas (OpenAI, structured output)
-│   ├── writer.py        # write_script: ideas → selected_idea (title, opening, development, closing)
-│   ├── critic.py       # validate_script + should_rewrite_script (OpenAI + optional DuckDuckGo search)
-│   ├── voice.py        # generate_voice: script → ElevenLabs TTS → MP3, creates project dir and script.txt
-│   ├── thumbnail.py    # generate_thumbnail (prompt) + image_generation_node (OpenAI image → thumbnail.png)
-│   ├── video.py        # scene_breakdown_agent, scene_image_generation_node, video_assembly_agent (MoviePy, Whisper subtitles)
-│   └── seo.py          # generate_seo + should_rewrite_seo (OpenAI, structured SEO output)
+├── agents/                    # Pipeline nodes (each updates AgentState)
+│   ├── idea_agent.py          # generate_idea: topic → list of ideas (OpenAI, structured output)
+│   ├── writer_agent.py        # write_script: ideas → selected_idea (title, opening, development, closing)
+│   ├── critic_agent.py        # validate_script + should_rewrite_script (OpenAI + optional DuckDuckGo search)
+│   ├── voice_agent.py         # generate_voice: script → ElevenLabs TTS → MP3, creates project dir and script.txt
+│   ├── thumbnail_agent.py     # generate_thumbnail (prompt) + image_generation_node (OpenAI image → thumbnail.png)
+│   ├── video_agent.py         # scene_breakdown_agent, scene_image_generation_node, video_assembly_agent (MoviePy, Whisper subtitles)
+│   └── seo_agent.py           # generate_seo + should_rewrite_seo (OpenAI, structured SEO output)
 │
-├── prompts/             # LLM prompt templates (format with topic, script, etc.)
-│   ├── idea_generator.py
-│   ├── script_writer.py
-│   ├── script_validation.py
-│   ├── thumbnail_generator.py
-│   ├── video_generator.py   # Scene breakdown and scene image prompts
-│   └── seo_strategist.py
+├── prompts/                   # LLM prompt templates (format with topic, script, etc.)
+│   ├── idea_generator.py      # Prompt used to generate random ideas about a certain topic  
+│   ├── script_writer.py       # Prompt used to write the video script about the chosen idea in a short-video format
+│   ├── script_validation.py   # Prompt used by the critic to validate the quality and other criterion of the script
+│   ├── thumbnail_generator.py # Thumbnail generation
+│   ├── video_generator.py     # Scene breakdown and scene image prompts
+│   └── seo_strategist.py      # Prompt used to write hashtags, descriptions and tags about the generated video
 │
 ├── schemas/             # Pydantic models for structured LLM outputs
-│   ├── idea.py         # TopicIdea, TopicIdeas, SelectedIdea
-│   ├── check.py        # QualityCheck (validation)
-│   ├── image.py        # ThumbnailPrompt
-│   ├── video.py        # Video (scenes)
-│   └── seo.py          # SEOResult
+│   ├── idea.py          # TopicIdea, TopicIdeas, SelectedIdea
+│   ├── check.py         # QualityCheck (validation)
+│   ├── image.py         # ThumbnailPrompt
+│   ├── video.py         # Video (scenes)
+│   └── seo.py           # SEOResult
 │
 ├── tools/               # Callable tools used by agents
-│   ├── image.py        # generate_image (OpenAI image API, base64), save_scene_images
-│   └── search.py       # DuckDuckGo search tool for script validation
+│   ├── image.py         # generate_image (OpenAI image API, base64), save_scene_images
+│   └── search.py        # DuckDuckGo search tool for script validation
 │
 ├── utils/
-│   └── path_utils.py   # slug_from_title, get_project_dir (scripts/<slug>)
+│   └── path_utils.py    # slug_from_title, get_project_dir (scripts/<slug>)
 │
 ├── scripts/             # Generated output per video (created at runtime)
-│   └── <slug>/         # One folder per video (title slug)
+│   └── <slug>/          # One folder per video (title slug)
 │       ├── script.txt
 │       ├── <slug>.mp3
 │       ├── <slug>.mp4
@@ -246,16 +237,16 @@ START
   → generate_idea
   → write_script
   → validate_script
-       ├─ score < 0.8 → write_script (rewrite)
-       └─ score ≥ 0.8 → generate_voice
+       ├─ score < 0.7 → write_script (rewrite)
+       └─ score ≥ 0.7 → generate_voice
   → generate_thumbnail
   → image_generation (thumbnail image)
   → scene_breakdown_agent
   → scene_image_generation_node
   → video_assembly_agent
   → generate_seo
-       ├─ seo_score < 0.8 → generate_seo (rewrite)
-       └─ seo_score ≥ 0.8 → END
+       ├─ seo_score < 0.7 → generate_seo (rewrite)
+       └─ seo_score ≥ 0.7 → END
 ```
 
 ---
@@ -267,7 +258,6 @@ START
 1. **API keys**  
    Copy `.env.example` to `.env` and set:
    - `OPENAI_API_KEY`
-   - `OPENAI_MODEL` (e.g. `gpt-4o-mini`)
    - `ELEVENLABS_API_KEY`
 
 2. **Topic and initial state**  
@@ -299,6 +289,55 @@ After a successful run you get:
 - **`scripts/<slug>/images/frames/scene_*.png`** – Per-scene images.
 - **`scripts/<slug>/<slug>.mp4`** – Final Short (images + audio + subtitles).
 - **State** – `result["seo"]` in code (and logged) contains title, description, hashtags, keywords, hook, CTA, score, notes.
+
+Example:
+
+```bash
+10:30:30 | INFO     | OpenAI API key: configured
+10:30:30 | INFO     | ElevenLabs API key: configured
+10:30:37 | INFO     | Generated 8 ideas for topic.
+10:30:41 | INFO     | Script written for idea: From Zero to Hero: The Most Unconventional Programming Learning Hacks
+10:30:45 | INFO     | Validation completed. Score: 0.8. 4 issue(s).
+10:30:45 | INFO     | Script saved to scripts\from_zero_to_hero_the_most_unconventional_programming_learning_hacks\script.txt
+10:30:51 | INFO     | Script audio obtained successfully. Saved to scripts\from_zero_to_hero_the_most_unconventional_programming_learning_hacks\from_zero_to_hero_the_most_unconventional_programming_learning_hacks.mp3
+10:30:53 | INFO     | Thumbnail prompt generated.
+10:31:15 | DEBUG    | Image generated (base64 length: 2731320).
+10:31:15 | INFO     | Thumbnail image generated successfully.
+10:31:15 | INFO     | Thumbnail saved to scripts\from_zero_to_hero_the_most_unconventional_programming_learning_hacks\images\thumbnail.png
+10:31:23 | INFO     | Found 6 scenes.
+10:31:42 | DEBUG    | Image generated (base64 length: 2771868).
+10:31:42 | INFO     | Scene 0 image generated successfully.
+10:32:04 | DEBUG    | Image generated (base64 length: 2954784).
+10:32:04 | INFO     | Scene 1 image generated successfully.
+10:32:24 | DEBUG    | Image generated (base64 length: 2806652).
+10:32:24 | INFO     | Scene 2 image generated successfully.
+10:32:43 | DEBUG    | Image generated (base64 length: 2789548).
+10:32:43 | INFO     | Scene 3 image generated successfully.
+10:33:03 | DEBUG    | Image generated (base64 length: 2603296).
+10:33:03 | INFO     | Scene 4 image generated successfully.
+10:33:21 | DEBUG    | Image generated (base64 length: 2579856).
+10:33:21 | INFO     | Scene 5 image generated successfully.
+10:33:21 | INFO     | Saved 6 scene images to scripts\from_zero_to_hero_the_most_unconventional_programming_learning_hacks\images\frames.
+10:33:21 | INFO     | Saved 6 scene images to disk.
+10:33:30 | INFO     | Concatenating 6 clips.
+10:33:38 | INFO     | Subtitles generated for 8 segments.
+10:33:38 | INFO     | Adding subtitles to the video.
+10:33:39 | INFO     | Saving the video to \multiagent-youtube\scripts\from_zero_to_hero_the_most_unconventional_programming_learning_hacks\from_zero_to_hero_the_most_unconventional_programming_learning_hacks.mp4.
+10:41:24 | INFO     | Video assembly completed. Saved to \multiagent-youtube\scripts\from_zero_to_hero_the_most_unconventional_programming_learning_hacks\from_zero_to_hero_the_most_unconventional_programming_learning_hacks.mp4
+10:41:28 | INFO     | SEO generated for video: Unconventional Hacks to Learn Programming Fast
+10:41:28 | INFO     | Pipeline finished. 6 scenes.
+10:41:28 | INFO     | Final SEO: {'title': 'Unconventional Hacks to Learn Programming Fast', 'description': 'Want to learn programming faster? Discover unique hacks that make coding fun and effective! From gamification to community projects, these tips will transform your learning experience. Subscribe for more programming tips!', 'hashtags': ['#ProgrammingHacks', '#LearnToCode', '#CodingTips', '#Gamification', '#TechSkills', '#YouTubeShorts'], 'keywords': ['learn programming', 'programming hacks', 'coding tips', 'gamification in coding', 'community projects for learning', 'fast programming techniques'], 'hook_line': 'Want to learn programming faster? Here are some unconventional hacks!', 'cta_line': 'Subscribe for more programming tips!', 'seo_score': 0.92, 'optimization_notes': {}}
+```
+
+---
+
+## Roadmap
+ 
+- [ ] Use an agent or n8n to automate the video publishing process.
+- [ ] Create an agent to analyze the metrics of the previous published video. (depends on the last item)
+- [ ] Use cron to create a new video every X days (or X times a week on a particular day).
+- [ ] Improve subtitles.
+- [ ] Create a public channel and publish an example of the output so anyone can see it before using the code.
 
 ---
 

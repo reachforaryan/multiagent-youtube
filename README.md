@@ -2,6 +2,8 @@
 
 A **multi-agent pipeline** that automates the creation of **YouTube Shorts** from a single topic: it generates video ideas, writes and validates scripts, produces voiceover with ElevenLabs, creates thumbnails and scene images with OpenAI, assembles the video with MoviePy, and generates SEO metadata. The workflow is orchestrated with **LangGraph** and uses **OpenAI** (GPT + image model), **ElevenLabs** (text-to-speech), **Whisper** (speech-to-text), and MoviePy (video edition).
 
+Here's a public example of the output of the code: [Unconventional Hacks to Learn Programming Fast](https://youtube.com/shorts/uRrCQw2BdsE?feature=share).
+
 ---
 
 ## Table of Contents
@@ -337,7 +339,7 @@ Example:
 - [ ] Create an agent to analyze the metrics of the previous published video. (depends on the last item)
 - [ ] Use cron to create a new video every X days (or X times a week on a particular day).
 - [ ] Improve subtitles.
-- [ ] Create a public channel and publish an example of the output so anyone can see it before using the code.
+- [X] Create a public channel and publish an example of the output so anyone can see it before using the code.
 
 ---
 

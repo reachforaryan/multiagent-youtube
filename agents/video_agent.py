@@ -255,6 +255,18 @@ def video_assembly_agent(state: AgentState) -> AgentState:
         clip = ImageClip(path).with_duration(duration_per_scene).resized(height=1920)
         clips.append(clip)
 
+    thumbnail_clip = None
+    thumbnail_path = os.path.join(project_dir, "images", "thumbnail.png")
+
+    if os.path.exists(thumbnail_path):
+        thumbnail_clip = ImageClip(thumbnail_path).with_duration(1).resized(height=1920)
+        clips.append(thumbnail_clip)
+    else:
+        logger.warning(
+            "Thumbnail not found at {}; video will not include thumbnail frame at end.",
+            thumbnail_path,
+        )
+
     logger.info(f"Concatenating {len(clips)} clips.")
 
     video = concatenate_videoclips(clips, method="compose")
@@ -288,7 +300,7 @@ def video_assembly_agent(state: AgentState) -> AgentState:
     logger.info("Video assembly completed. Saved to {}", out_path)
 
     # Close clips after write is fully done to avoid empty/corrupt file on Windows
-    for clip in [audio, video, final, subtitles_clip]:
+    for clip in [audio, video, final, subtitles_clip, thumbnail_clip]:
         if clip is not None:
             try:
                 clip.close()
